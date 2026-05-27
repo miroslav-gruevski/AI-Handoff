@@ -1,23 +1,38 @@
-export const ALLOWED_SELECTION_TYPES = new Set<string>([
+export const HANDOFF_ROOT_TYPES = new Set<string>([
   'FRAME',
   'COMPONENT',
   'COMPONENT_SET',
   'INSTANCE',
-  'SECTION'
+  'SECTION',
+  'GROUP'
 ])
 
-export function getValidSelection(): SceneNode[] {
-  const out: SceneNode[] = []
-  for (const n of figma.currentPage.selection) {
-    if (ALLOWED_SELECTION_TYPES.has(n.type)) out.push(n)
+/** Nearest ancestor (or self) that can act as a screen handoff root. */
+export function resolveHandoffRoot(node: SceneNode): SceneNode | null {
+  let current: BaseNode | null = node
+  while (current && current.type !== 'PAGE' && current.type !== 'DOCUMENT') {
+    if (HANDOFF_ROOT_TYPES.has(current.type)) return current as SceneNode
+    current = current.parent
   }
-  return out
+  return null
+}
+
+export function getValidSelection(): SceneNode[] {
+  const roots: SceneNode[] = []
+  const seen = new Set<string>()
+  for (const n of figma.currentPage.selection) {
+    const root = resolveHandoffRoot(n)
+    if (!root || seen.has(root.id)) continue
+    seen.add(root.id)
+    roots.push(root)
+  }
+  return roots
 }
 
 export function getTopLevelPageRoots(): SceneNode[] {
   const out: SceneNode[] = []
   for (const n of figma.currentPage.children) {
-    if (ALLOWED_SELECTION_TYPES.has(n.type)) out.push(n)
+    if (HANDOFF_ROOT_TYPES.has(n.type)) out.push(n as SceneNode)
   }
   return out
 }

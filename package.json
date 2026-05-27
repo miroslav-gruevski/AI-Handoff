@@ -50,13 +50,6 @@
       {
         "name": "Open AI Handoff…",
         "main": "src/main.ts"
-      },
-      {
-        "name": "Generate spec",
-        "main": {
-          "src": "src/main.ts",
-          "handler": "quickGenerate"
-        }
       }
     ],
     "relaunchButtons": {

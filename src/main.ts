@@ -1,4 +1,4 @@
-import { once, showUI } from '@create-figma-plugin/utilities'
+import { emit, once, showUI } from '@create-figma-plugin/utilities'
 
 import { buildDesignSystemSpec, buildScreenSpec, makeBudget } from './main/buildSpec'
 import { registerCodegen } from './main/codegen'
@@ -22,8 +22,7 @@ function postToUi(msg: MainToUiMessage): void {
 
 function postSelectionInfo(): void {
   const nodes = getValidSelection()
-  postToUi({
-    type: 'SELECTION_INFO',
+  emit('SELECTION_INFO', {
     validCount: nodes.length,
     summary: selectionSummary(nodes),
     fileName: figma.root.name,
@@ -71,8 +70,17 @@ async function runMain(): Promise<void> {
     title: PLUGIN_DISPLAY_NAME
   })
 
-  figma.on('selectionchange', () => postSelectionInfo())
-  figma.on('currentpagechange', () => postSelectionInfo())
+  let selectionSyncTimer: ReturnType<typeof setTimeout> | undefined
+  const scheduleSelectionSync = (): void => {
+    if (selectionSyncTimer !== undefined) clearTimeout(selectionSyncTimer)
+    selectionSyncTimer = setTimeout(() => {
+      selectionSyncTimer = undefined
+      postSelectionInfo()
+    }, 0)
+  }
+
+  figma.on('selectionchange', scheduleSelectionSync)
+  figma.on('currentpagechange', scheduleSelectionSync)
 
   figma.ui.onmessage = async (raw) => {
     const msg = parseUiMessage(raw)
@@ -185,9 +193,5 @@ async function runMain(): Promise<void> {
 }
 
 export default async function (): Promise<void> {
-  await runMain()
-}
-
-export async function quickGenerate(): Promise<void> {
   await runMain()
 }

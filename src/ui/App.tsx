@@ -1,6 +1,6 @@
 /** @jsx h */
 import { Button, IconArrowLeft16, IconSwap16 } from '@create-figma-plugin/ui'
-import { emit } from '@create-figma-plugin/utilities'
+import { emit, on } from '@create-figma-plugin/utilities'
 import { h, type JSX } from 'preact'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'preact/hooks'
 
@@ -192,7 +192,25 @@ export function App(): JSX.Element {
   const runIdRef = useRef(0)
 
   useEffect(() => {
+    const stopSelectionSync = on(
+      'SELECTION_INFO',
+      (info: {
+        validCount: number
+        summary: string
+        fileName: string
+        pageName: string
+      }) => {
+        dispatch({
+          type: 'set_selection',
+          count: info.validCount,
+          summary: info.summary,
+          fileName: info.fileName,
+          pageName: info.pageName
+        })
+      }
+    )
     emit('UI_READY')
+    return stopSelectionSync
   }, [])
 
   useEffect(() => {
@@ -235,16 +253,7 @@ export function App(): JSX.Element {
         return
       }
 
-      if (msg.type === 'SELECTION_INFO') {
-        dispatch({
-          type: 'set_selection',
-          count: msg.validCount,
-          summary: msg.summary,
-          fileName: msg.fileName,
-          pageName: msg.pageName
-        })
-        return
-      }
+      if (msg.type === 'SELECTION_INFO') return
 
       if (msg.runId !== runIdRef.current) return
 

@@ -60,17 +60,21 @@ if (Array.isArray(manifest.codegenPreferences) && manifest.codegenPreferences.le
 }
 ok('no codegen preferences')
 
-if (!Array.isArray(manifest.menu) || manifest.menu.length < 2) {
-  fail('menu should have multiple entries')
+if (!Array.isArray(manifest.menu) || manifest.menu.length < 1) {
+  fail('menu should have at least one entry')
 }
-for (const item of manifest.menu) {
-  if (item.separator === true) continue
-  if (typeof item.name !== 'string' || !item.name) fail('menu item needs name')
-  if (typeof item.command !== 'string' || !item.command) {
-    fail(`menu item "${item.name}" missing command (check package.json figma-plugin.menu main/handler)`)
-  }
+const menuItems = manifest.menu.filter((item) => item.separator !== true)
+if (menuItems.length !== 1) {
+  fail(`expected exactly one menu command, got ${menuItems.length}`)
 }
-ok('menu entries have command ids')
+const soleMenu = menuItems[0]
+if (soleMenu.name !== 'Open AI Handoff…') {
+  fail(`expected sole menu "Open AI Handoff…", got "${soleMenu.name}"`)
+}
+if (typeof soleMenu.command !== 'string' || !soleMenu.command) {
+  fail('menu item missing command')
+}
+ok('single Open AI Handoff menu entry')
 
 const relaunch = manifest.relaunchButtons
 if (!Array.isArray(relaunch) || relaunch.length === 0) fail('relaunchButtons missing')
@@ -86,10 +90,9 @@ if (!mainSrc.includes("setRelaunchData({ regenerate:")) {
 ok('setRelaunchData key matches manifest regenerate')
 
 const mainJs = fs.readFileSync(path.join(root, 'build', 'main.js'), 'utf8')
-if (!mainJs.includes('quickGenerate')) {
-  fail('build/main.js missing quickGenerate export')
+if (mainJs.includes('quickGenerate')) {
+  fail('build/main.js should not export removed quickGenerate handler')
 }
-ok('main bundle exports quick menu handler')
 
 const uiJs = fs.readFileSync(path.join(root, 'build', 'ui.js'), 'utf8')
 if (!uiJs.includes('SCREEN.md') && !uiJs.includes('AI Handoff')) {
