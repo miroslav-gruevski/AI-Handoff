@@ -1,0 +1,42 @@
+node_modules/
+build/
+manifest.json
+
+# OS
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# Env and logs
+.env
+.env.*
+*.log
+
+# Editor and agent (never commit)
+.cursor/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# AI / planning scratch
+AGENTS.md
+plan.md
+*.plan.md
+*_AUDIT.md
+CHANGELOG.AI.md
+additions.md
+IMPLEMENTATION.md
+docs/community-listing.md
+
+# Temp
+*.tmp
+
+# Local scratch at repo root (assets/ is tracked)
+/*.png
+/*.jpg
+/examples/
+
+# Vitest
+node_modules/.vite/

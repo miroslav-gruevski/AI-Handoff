@@ -1,0 +1,82 @@
+{
+  "name": "ai-handoff",
+  "dependencies": {
+    "@create-figma-plugin/ui": "^3.2.1",
+    "@create-figma-plugin/utilities": "3.2.1",
+    "preact": "^10.24.0"
+  },
+  "devDependencies": {
+    "@create-figma-plugin/build": "3.2.1",
+    "@create-figma-plugin/tsconfig": "3.2.1",
+    "@figma/plugin-typings": "^1.110.0",
+    "jszip": "^3.10.1",
+    "typescript": "~5.6.3",
+    "vitest": "^1.6.0"
+  },
+  "scripts": {
+    "build": "build-figma-plugin --typecheck --minify",
+    "watch": "build-figma-plugin --typecheck --watch",
+    "smoke": "npm run build && npm run test && node scripts/smoke.mjs",
+    "test": "vitest run"
+  },
+  "figma-plugin": {
+    "id": "ai-handoff",
+    "name": "AI Handoff",
+    "main": "src/main.ts",
+    "ui": "src/ui/entry.tsx",
+    "editorType": [
+      "figma",
+      "dev"
+    ],
+    "documentAccess": "dynamic-page",
+    "networkAccess": {
+      "allowedDomains": [
+        "none"
+      ]
+    },
+    "capabilities": [
+      "codegen",
+      "inspect",
+      "vscode"
+    ],
+    "enableProposedApi": false,
+    "codegenLanguages": [
+      {
+        "label": "AI Handoff (SCREEN.md)",
+        "value": "design-md"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Open AI Handoff…",
+        "main": "src/main.ts"
+      },
+      {
+        "name": "Generate spec",
+        "main": {
+          "src": "src/main.ts",
+          "handler": "quickGenerate"
+        }
+      }
+    ],
+    "relaunchButtons": {
+      "regenerate": {
+        "name": "Re-generate spec",
+        "main": "src/main.ts",
+        "multipleSelection": true
+      }
+    }
+  },
+  "version": "1.0.0",
+  "license": "GPL-3.0-or-later",
+  "author": "Miroslav Gruevski",
+  "description": "Export Figma screens as markdown specs for AI coding agents.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miroslav-gruevski/AI-Handoff.git"
+  },
+  "bugs": {
+    "url": "https://github.com/miroslav-gruevski/AI-Handoff/issues"
+  },
+  "homepage": "https://github.com/miroslav-gruevski/AI-Handoff"
+}
